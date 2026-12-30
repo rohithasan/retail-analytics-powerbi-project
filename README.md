@@ -1,142 +1,119 @@
-# retail-analytics-powerbi-project
-Retail Sales &amp; Profit Analytics — Power BI + Python + Data Engineering (project portfolio)
+# Retail Sales & Profit Analytics — Microsoft Fabric, PySpark, Python & Power BI
 
-📘 **Retail Analytics Project**
+An end-to-end analytics engineering and BI migration case study demonstrating how a multi-page Power BI solution (originally built on local CSVs and Python preprocessing) can be modernized onto a **Microsoft Fabric Lakehouse** using **PySpark, Delta tables, a star-schema semantic model, and DirectLake mode**—without rewriting existing report visuals or DAX logic.
 
-A Power BI + Python case study using the Superstore dataset
+---
 
-This project started as a practice exercise and gradually turned into a full end-to-end retail analytics workflow.
-I used Python for the data preparation and Power BI for building a five-page interactive dashboard covering sales, profitability, customer behavior, and some light predictive analysis.
+## Architecture Overview
 
-📂 **Project Structure**
-```text
-retail-analytics-powerbi-project/
-|
-+-- data/
-|
-+-- docs/
-|   +-- fabric_sql/
-|       +-- RetailAnalytics.sqlproj/dbo
-|
-+-- notebooks/
-|   +-- fabric_pyspark
-|
-+-- images/
-|   +-- data_loading/
-|   +-- data_cleaning/
-|   +-- transformation-etl/
-|   +-- powerbi/
-|   +-- fabric/
-|   +-- architecture/
-|
-+-- powerbi/
-|
-+-- README.md
-|
-+-- LICENSE
+```mermaid
+flowchart LR
+    A[Superstore CSV] --> B[Python / pandas<br/>Cleaning & RFM Tiers]
+    B --> C[Microsoft Fabric<br/>PySpark Notebooks]
+    C --> D[(Fabric Lakehouse<br/>Delta Fact & Dim Tables)]
+    D --> E[Fabric SQL Endpoint<br/>& SQL Project]
+    D --> F[Fabric Semantic Model<br/>Star Schema / DirectLake]
+    F --> G[Power BI Dashboard<br/>6 Interactive Pages]
 ```
 
+> Detailed architecture breakdown: [Architecture Documentation](images/architecture/Architecture.png)
 
-🧹 1. Data Preparation (Python)
+**Pipeline Flow:**
+1. **Data Preparation & Feature Engineering (Python / pandas):** Data quality profiling, type normalization, derived commercial metrics (`Sales per Item`), and customer RFM segmentation.
+2. **Lakehouse Ingestion & Modeling (Microsoft Fabric / PySpark):** Ingested cleaned datasets into Fabric Lakehouse **Delta tables**, resolving duplicate dimension keys and separating fact/dimension tables at the proper analytical grain.
+3. **SQL Analytics & Semantic Layer (DirectLake + SQL Project):** Built a star-schema **Fabric Semantic Model** running in **DirectLake mode**, backed by an exported Fabric SQL Database Project (`docs/fabric_sql/RetailAnalytics.sqlproj`) documenting schema objects and validation queries.
+4. **Interactive Reporting & Decision Support (Power BI — 6 Pages):** Commercial KPIs, RFM customer intelligence, What-If scenario modeling, built-in AI root-cause visuals, and a DirectLake validation view.
 
-The first part of the project focused on understanding the dataset:
+---
 
-- loaded the Superstore CSV using pandas
-- checked data types, missing values, duplicate rows
-- converted date columns
-- created a few helper features like Sales per Item
+## Key Engineering Highlights
 
-I created visual checks (distribution plots, category-wise totals) to confirm the numbers looked reasonable before moving forward.
+* **Zero-Rewrite BI Migration Pattern:** Switched the Power BI reporting layer from local flat files to a governed Fabric Lakehouse via DirectLake while preserving existing DAX measures and visual layouts.
+* **Dimensional Modeling & Grain Control:** Built explicit fact and dimension Delta tables in PySpark, deduplicating dimension keys during transformation to enforce clean one-to-many star-schema relationships.
+* **Hybrid Analytics Logic:** Computed RFM customer segmentation tiers upstream in Python and reused them seamlessly inside Power BI alongside dynamic DAX measures (`AOV`, `CLV`, `Repeat Customer %`).
+* **SQL Endpoint & Schema Governance:** Included a version-controlled SQL project (`RetailAnalytics.sqlproj`) alongside example validation queries to verify table grain and metric reconciliation.
 
-Screenshots of these steps are available in the images/data_cleaning folder.
+---
 
-🔧 2. Transformation & RFM Model
+## Microsoft Fabric Implementation
 
-For customer analysis, I built a simple RFM model:
+![Fabric Lakehouse & DirectLake Semantic Model](images/fabric/semantic%20model.png)
 
-- Recency → days since last purchase
-- Frequency → number of orders
-- Monetary → total spend
+* **Ingestion & Transformation (`notebooks/fabric_pyspark`):** PySpark notebooks load curated retail data into OneLake Delta tables, enforcing schema consistency and removing duplicate dimension keys.
+* **DirectLake Semantic Model:** Relationships and measures are managed directly on top of Delta tables in Fabric, eliminating scheduled Import-mode data duplication while maintaining interactive query performance.
+* **SQL Endpoint Validation (`docs/fabric_sql`):** SQL schema definitions and sanity-check queries validate row counts, join integrity, and aggregated totals against the Power BI layer.
 
-Then I grouped customers into tiers.
-This helped compare “loyal customers” vs “at-risk” segments in the BI dashboard.
-Additional transformations include:
+*Additional screenshots of Lakehouse tables, PySpark notebooks, and SQL endpoint queries are stored in `images/fabric/`.*
 
-monthly sales trend
-top customers table
-category-level summaries
+---
 
-**📊 3. Power BI Dashboard (5 Pages)**
+## Power BI Dashboard (6 Pages)
 
-Below is a quick outline of the dashboard pages.
-Screenshots are in images/powerbi.
+![Key Insights Dashboard](images/powerbi/page1_key_insights.png)
 
-**Page 1 — Key Insights**
-A high-level overview of sales, profit, and category performance.
+| Page | Focus Area | Key Capabilities |
+| :--- | :--- | :--- |
+| **1. Key Insights** | Executive Overview | Revenue, profit, margin, and high-level category performance |
+| **2. Category & Segment** | Commercial Performance | Category trends, profitability behavior, and YoY comparisons |
+| **3. Customer Intelligence & RFM** | Retention & Value | RFM customer tiers (*Loyal* vs. *At-Risk*), repeat vs. new customers, `CLV`, and `AOV` |
+| **4. Advanced & Predictive** | Planning & Forecasting | What-If scenario parameters, projected sales, rolling averages, and cumulative trends |
+| **5. AI Insights & Root Cause** | Diagnostic Analytics | Key Influencers visual, Anomaly Detection time-series, and Decomposition Tree |
+| **6. Fabric DirectLake View** | Platform Validation | Live DirectLake connection validating star-schema relationships directly over Lakehouse Delta tables |
 
-**Page 2 — Category & Segment Analysis**
-A closer look at category trends, profit behavior, and YoY patterns.
+### Core Commercial DAX Measures
 
-**Page 3 — Customer Intelligence & RFM**
-Breakdown of RFM tiers, repeat vs new customers, CLV and AOV measures.
-
-**Page 4 — Advanced & Predictive Insights**
-Included:
-- scenario analysis using a What-If parameter
-- projected sales
-- rolling averages
-- cumulative trends
-
-**Page 5 — AI Insights & Root Cause**
-Used Power BI’s built-in:
-- Key Influencer visual
-- Anomaly Detection line chart
-- Decomposition Tree
-
-**Page 6 — Fabric Semantic Model Overview**
-This page is powered directly from a Microsoft Fabric Lakehouse using DirectLake mode. It validates the star schema, semantic model relationships, and confirms that the existing dashboard can run on Fabric without importing data into Power BI.
-
-🧮 **Key DAX Measures**
-
-A few important measures used in this project:
-
-**Average Order Value**
+```dax
+-- Average Order Value
 AOV = DIVIDE([Total Sales], [Total Orders])
 
-
-**Customer Lifetime Value**
+-- Customer Lifetime Value
 CLV = [AOV] * [Frequency Per Customer]
 
+-- Repeat Customer Rate
+Repeat Customer % = DIVIDE([Repeat Customers], [Total Customers])
+```
 
-**Repeat Customer %**
-Repeat Customer % =
-DIVIDE([Repeat Customers], [Total Customers])
+*Full page-by-page dashboard screenshots are available in `images/powerbi/`.*
 
-RFM segmentation was calculated on the Python side but reused in Power BI.
+---
 
-**4. Microsoft Fabric Integration**
+## Python Data Preparation & RFM Segmentation
 
-In the final phase, the project was extended into Microsoft Fabric to demonstrate a modern lakehouse based analytics workflow.
-The cleaned data was ingested into a Fabric Lakehouse using PySpark notebooks and stored as Delta tables. Fact and dimension tables were created at the correct grain following a star schema, with duplicate dimension keys handled during transformation.
+* **Data Quality & Profiling (`pandas`):** Validated data types, null handling, duplicate records, date conversions, and distribution checks (`images/data_cleaning/`).
+* **RFM Customer Modeling:** Calculated **Recency** (days since last purchase), **Frequency** (order count), and **Monetary** (total spend) to segment customers into actionable retention tiers, alongside monthly sales trends, top customer rankings, and category rollups.
 
-A Fabric semantic model was built directly on top of the Lakehouse using DirectLake mode. Relationships were managed inside the semantic model, allowing the existing Power BI dashboard to be reused while switching from local CSV files to a Fabric managed data source.
+---
 
-Screenshots related to this phase are available in the images fabric folder. These include the Lakehouse tables, notebooks, semantic model relationships, SQL endpoint queries, and the Power BI page connected via DirectLake. The exported SQL project is included to show schema objects and example queries.
-This phase shows how a traditional BI project can be scaled into an enterprise grade architecture without rewriting report logic.
+## Repository Structure
 
-🎯 **What This Project Demonstrates**
+```text
+retail-analytics-powerbi-project/
+├── data/                        # Source & prepared datasets
+├── docs/
+│   └── fabric_sql/
+│       └── RetailAnalytics.sqlproj/dbo  # Exported Fabric SQL schema & validation queries
+├── notebooks/
+│   └── fabric_pyspark/          # PySpark ingestion & star-schema transformation notebooks
+├── powerbi/                     # Power BI report artifacts (.pbix)
+├── images/
+│   ├── architecture/            # Architecture documentation
+│   ├── fabric/                  # Lakehouse, Delta tables, DirectLake model & SQL endpoint captures
+│   ├── powerbi/                 # 6-page dashboard screenshots
+│   ├── data_loading/            # Ingestion verification
+│   ├── data_cleaning/           # Profiling & distribution plots
+│   └── transformation-etl/      # RFM & feature engineering outputs
+├── LICENSE                      # MIT License
+└── README.md
+```
 
-- how to take a dataset through cleaning → transformation → visualization
-- how to structure a portfolio BI project clearly
-- hands-on experience with RFM segmentation and useful DAX measures
-- ability to build dashboards that tell a story instead of dumping visuals
-- hands-on experience with RFM segmentation, customer metrics, and business focused DAX measures
-- building multi page Power BI dashboards that explain trends, drivers, and outcomes
-- extending a Power BI solution into Microsoft Fabric using Lakehouse, semantic models and DirectLake
-- understanding of how modern BI and data engineering workflows fit together in a real project
+---
 
-This project was created to sharpen my practical BI and analytics skills, and to serve as a portfolio example for data roles.
+## Tech Stack
 
-📄 License
+`Microsoft Fabric (Lakehouse, OneLake, DirectLake, SQL Endpoint)` · `PySpark` · `Delta Lake` · `Power BI` · `DAX` · `Power Query (M)` · `Python (pandas)` · `SQL` · `Dimensional Modeling (Star Schema)`
 
-This project uses the MIT License, which allows anyone to use or modify it with attribution.
+---
+
+## License
+
+This project is licensed under the MIT License — see the `LICENSE` file for details.
