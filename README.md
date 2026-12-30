@@ -16,8 +16,6 @@ flowchart LR
     F --> G[Power BI Dashboard<br/>6 Interactive Pages]
 ```
 
-> Detailed architecture breakdown: [Architecture Documentation](images/architecture/Architecture.png)
-
 **Pipeline Flow:**
 1. **Data Preparation & Feature Engineering (Python / pandas):** Data quality profiling, type normalization, derived commercial metrics (`Sales per Item`), and customer RFM segmentation.
 2. **Lakehouse Ingestion & Modeling (Microsoft Fabric / PySpark):** Ingested cleaned datasets into Fabric Lakehouse **Delta tables**, resolving duplicate dimension keys and separating fact/dimension tables at the proper analytical grain.
